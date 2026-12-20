@@ -3,13 +3,24 @@
 set -e
 
 if [[ "${OSTYPE}" == "linux"* ]]; then
-  FILE="mysql2parquet-linux_amd64.tar.gz"
-elif [[ "$OSTYPE" == "darwin"* ]]; then
-  FILE="mysql2parquet-darwin_amd64.tar.gz"
+  OS="linux"
+elif [[ "${OSTYPE}" == "darwin"* ]]; then
+  OS="darwin"
 else
-  echo "Only works on Linux or Darwin amd64."
-  exit
+  echo "Only works on Linux or Darwin."
+  exit 1
 fi
+
+case "$(uname -m)" in
+  x86_64 | amd64) ARCH="amd64" ;;
+  arm64 | aarch64) ARCH="arm64" ;;
+  *)
+    echo "Only works on amd64 or arm64."
+    exit 1
+    ;;
+esac
+
+FILE="mysql-parquet_${OS}_${ARCH}.tar.gz"
 
 if [[ $EUID -ne 0 ]]; then
   echo "The script install.sh is not running as root. Try using sudo."

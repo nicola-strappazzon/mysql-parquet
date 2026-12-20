@@ -63,7 +63,8 @@ Tips:
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; SELECT * FROM users;
 `
 
-const VERSION string = "1.0.0"
+// VERSION is set at build time by GoReleaser.
+var VERSION = "dev"
 
 func help(rc int) {
 	fmt.Printf(USAGE, VERSION)

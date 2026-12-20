@@ -3,3 +3,5 @@
 mysql2parquet
 main
 pkg/
+dist/
+/mysql-parquet
