@@ -167,14 +167,14 @@ func schema(name string, columns []column) (string, error) {
 
 // rowJSON encodes one scanned row as a JSON object keyed by column name.
 // SQL NULL values are encoded as JSON null.
-func rowJSON(names []string, values []sql.RawBytes) ([]byte, error) {
+func rowJSON(names []string, values []sql.NullString) ([]byte, error) {
 	data := make(map[string]interface{}, len(names))
 	for i, v := range values {
-		if v == nil {
+		if !v.Valid {
 			data[names[i]] = nil
 			continue
 		}
-		data[names[i]] = string(v)
+		data[names[i]] = v.String
 	}
 
 	return json.Marshal(data)
@@ -234,7 +234,7 @@ func export(rows *sql.Rows, name string) error {
 		return err
 	}
 
-	values := make([]sql.RawBytes, len(names))
+	values := make([]sql.NullString, len(names))
 	scanArgs := make([]interface{}, len(values))
 	for i := range values {
 		scanArgs[i] = &values[i]

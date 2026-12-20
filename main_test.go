@@ -210,3 +210,19 @@ func TestExportNulls(t *testing.T) {
 		t.Errorf("export wrote %v, want %v", got, want)
 	}
 }
+
+func TestExportEmptyStringIsNotNull(t *testing.T) {
+	columns := []column{{"name", "VARCHAR", true}}
+	rows := [][]driver.Value{{""}, {[]byte("")}, {nil}}
+
+	name := filepath.Join(t.TempDir(), "users")
+	if err := export(queryFake(t, columns, rows), name); err != nil {
+		t.Fatal(err)
+	}
+
+	got := readParquet(t, name+".parquet")
+	want := []map[string]interface{}{{"Name": ""}, {"Name": ""}, {"Name": nil}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("export wrote %v, want %v", got, want)
+	}
+}
