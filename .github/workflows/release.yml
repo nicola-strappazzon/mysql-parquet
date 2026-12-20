@@ -1,60 +1,31 @@
+name: release
+
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
-name: Create Release
+permissions:
+  contents: write
 
 jobs:
-  build:
-    name: Create Release
+  goreleaser:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: "Get latest tag"
-        id: latest_tag
-        run: echo "::set-output name=name::$(git tag --sort=-creatordate | head -1)"
-      - name: "Get second latest tag"
-        id: second_latest_tag
-        run: echo "::set-output name=name::$(git tag --sort=-creatordate | head -2 | tail -1)"
-      - name: "Get changelog"
-        id: changelog
-        run: echo "::set-output name=changelog::$(echo $(git log --pretty=format:'- %s\n' ${{ steps.second_latest_tag.outputs.name }}..${{ steps.latest_tag.outputs.name }}))"
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@latest
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: GoReleaser
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: latest
+          args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: ${{ github.ref }}
-          body: |
-            ${{ steps.changelog.outputs.changelog }}
-          draft: true
-          prerelease: false
-
-      - name: build artifacts
-        run: make build-linux && make build-darwin
-
-      - name: upload linux artifact
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./pkg/linux_amd64/mysql2parquet-linux_amd64.tar.gz
-          asset_name: mysql2parquet-linux_amd64.tar.gz
-          asset_content_type: application/gzip
-
-      - name: upload darwin artifact
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./pkg/darwin_amd64/mysql2parquet-darwin_amd64.tar.gz
-          asset_name: mysql2parquet-darwin_amd64.tar.gz
-          asset_content_type: application/gzip

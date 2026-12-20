@@ -3,13 +3,24 @@
 set -e
 
 if [[ "${OSTYPE}" == "linux"* ]]; then
-  FILE="mysql2parquet-linux_amd64.tar.gz"
-elif [[ "$OSTYPE" == "darwin"* ]]; then
-  FILE="mysql2parquet-darwin_amd64.tar.gz"
+  OS="linux"
+elif [[ "${OSTYPE}" == "darwin"* ]]; then
+  OS="darwin"
 else
-  echo "Only works on Linux or Darwin amd64."
-  exit
+  echo "Only works on Linux or Darwin."
+  exit 1
 fi
+
+case "$(uname -m)" in
+  x86_64 | amd64) ARCH="amd64" ;;
+  arm64 | aarch64) ARCH="arm64" ;;
+  *)
+    echo "Only works on amd64 or arm64."
+    exit 1
+    ;;
+esac
+
+FILE="mysql-parquet_${OS}_${ARCH}.tar.gz"
 
 if [[ $EUID -ne 0 ]]; then
   echo "The script install.sh is not running as root. Try using sudo."
@@ -21,7 +32,7 @@ if ! type "wget" &> /dev/null; then
   exit
 fi
 
-TAG=$(wget -qO- "https://api.github.com/repos/debeando/mysql2parquet/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+TAG=$(wget -qO- "https://api.github.com/repos/nicola-strappazzon/mysql-parquet/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 
 if [ -f /usr/local/bin/mysql2parquet ]; then
   rm -f /usr/local/bin/mysql2parquet
@@ -32,7 +43,7 @@ if [ -L /usr/bin/mysql2parquet ]; then
 fi
 
 if [ -n "${FILE}" ]; then
-  wget -qO- "https://github.com/debeando/mysql2parquet/releases/download/${TAG}/${FILE}" | tar xz -C /usr/local/bin/
+  wget -qO- "https://github.com/nicola-strappazzon/mysql-parquet/releases/download/${TAG}/${FILE}" | tar xz -C /usr/local/bin/
 fi
 
 if [[ "${OSTYPE}" == "linux"* ]]; then
