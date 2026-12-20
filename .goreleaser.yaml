@@ -26,6 +26,17 @@ builds:
     ldflags:
       - -s -w -X main.VERSION=v{{.Version}}
 
+homebrew_casks:
+  - name: mysql-parquet
+    binaries:
+      - mysql-parquet
+    repository:
+      owner: nicola-strappazzon
+      name: homebrew-tap
+      token: "{{ .Env.GITHUB_TOKEN }}"
+    homepage: https://github.com/nicola-strappazzon/mysql-parquet
+    description: "Export the result of a MySQL query to a Parquet file."
+
 archives:
   - formats: tar.gz
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"

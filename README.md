@@ -2,11 +2,25 @@
 
 Export the result of a MySQL query to a Parquet file.
 
-## Install
+## Installation
+
+### macOS
+
+Using [Homebrew](https://brew.sh/):
 
 ```bash
-sudo bash < <(curl -fsSL https://raw.githubusercontent.com/nicola-strappazzon/mysql-parquet/main/install.sh)
+brew install nicola-strappazzon/tap/mysql-parquet
+xattr -d com.apple.quarantine /opt/homebrew/bin/mysql-parquet
 ```
+
+### Linux
+
+```bash
+curl -sL https://github.com/nicola-strappazzon/mysql-parquet/releases/latest/download/mysql-parquet_linux_amd64.tar.gz | tar -xz
+sudo mv mysql-parquet /usr/local/bin/mysql-parquet
+```
+
+For ARM, replace `amd64` with `arm64`.
 
 ## Usage
 
