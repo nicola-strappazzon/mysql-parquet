@@ -131,10 +131,15 @@ func fieldTag(c column) string {
 	tag := []string{"name=" + c.Name}
 
 	switch c.Type {
-	case "TINYINT", "INT":
+	case "TINYINT", "SMALLINT", "MEDIUMINT", "INT", "YEAR",
+		"UNSIGNED TINYINT", "UNSIGNED SMALLINT", "UNSIGNED MEDIUMINT":
 		tag = append(tag, "type=INT32")
-	case "BIGINT":
+	case "BIGINT", "UNSIGNED INT":
 		tag = append(tag, "type=INT64")
+	case "UNSIGNED BIGINT":
+		tag = append(tag, "type=INT64", "convertedtype=UINT_64")
+	case "FLOAT":
+		tag = append(tag, "type=FLOAT")
 	case "DECIMAL", "DOUBLE":
 		tag = append(tag, "type=DOUBLE")
 	case "DATE", "DATETIME", "TIMESTAMP", "CHAR", "VARCHAR", "TEXT":

@@ -226,3 +226,34 @@ func TestExportEmptyStringIsNotNull(t *testing.T) {
 		t.Errorf("export wrote %v, want %v", got, want)
 	}
 }
+
+func TestExportNumericTypes(t *testing.T) {
+	columns := []column{
+		{"tiny", "UNSIGNED TINYINT", false},
+		{"small", "SMALLINT", false},
+		{"medium", "UNSIGNED MEDIUMINT", false},
+		{"year", "YEAR", false},
+		{"uint", "UNSIGNED INT", false},
+		{"ubig", "UNSIGNED BIGINT", false},
+		{"ratio", "FLOAT", false},
+	}
+	rows := [][]driver.Value{
+		{"255", "-32768", "16777215", "2024", "4294967295", "18446744073709551615", "0.5"},
+	}
+
+	name := filepath.Join(t.TempDir(), "numbers")
+	if err := export(queryFake(t, columns, rows), name); err != nil {
+		t.Fatal(err)
+	}
+
+	got := readParquet(t, name+".parquet")
+	// UNSIGNED BIGINT is stored as INT64 annotated UINT_64: the raw int64 of
+	// 18446744073709551615 is -1, which readers turn back into the unsigned value.
+	want := []map[string]interface{}{{
+		"Tiny": 255.0, "Small": -32768.0, "Medium": 16777215.0, "Year": 2024.0,
+		"Uint": 4294967295.0, "Ubig": -1.0, "Ratio": 0.5,
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("export wrote %v, want %v", got, want)
+	}
+}
