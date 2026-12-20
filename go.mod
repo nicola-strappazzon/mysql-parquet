@@ -1,4 +1,4 @@
-module github.com/debeando/mysql2parquet
+module github.com/nicola-strappazzon/mysql-parquet
 
 go 1.16
 
