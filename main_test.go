@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/xitongsys/parquet-go-source/local"
 	"github.com/xitongsys/parquet-go/reader"
 )
@@ -255,5 +256,25 @@ func TestExportNumericTypes(t *testing.T) {
 	}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("export wrote %v, want %v", got, want)
+	}
+}
+
+func TestDSN(t *testing.T) {
+	cfg := config{
+		User:     "root",
+		Password: "p@ss:w/rd)/x?y",
+		Host:     "db.local",
+		Port:     3307,
+		Database: "shop",
+	}
+
+	got, err := mysql.ParseDSN(dsn(cfg))
+	if err != nil {
+		t.Fatalf("dsn(%+v) is not a valid DSN: %s", cfg, err)
+	}
+
+	if got.User != cfg.User || got.Passwd != cfg.Password || got.Addr != "db.local:3307" ||
+		got.DBName != cfg.Database || !got.MultiStatements {
+		t.Errorf("dsn(%+v) parsed as %+v", cfg, got)
 	}
 }
