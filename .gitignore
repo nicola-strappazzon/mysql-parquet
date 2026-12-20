@@ -1,6 +1,5 @@
 .DS_Store
 *.parquet
-mysql2parquet
 main
 dist/
 /mysql-parquet

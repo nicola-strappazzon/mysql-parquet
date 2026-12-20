@@ -18,9 +18,9 @@ tasks:
     sources:
       - ./**/*.go
     generates:
-      - mysql2parquet
+      - mysql-parquet
     cmds:
-      - go build -ldflags "-s -w" -o mysql2parquet .
+      - go build -ldflags "-s -w" -o mysql-parquet .
 
   tests:
     desc: Run tests

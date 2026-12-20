@@ -11,7 +11,7 @@ sudo bash < <(curl -fsSL https://raw.githubusercontent.com/nicola-strappazzon/my
 ## Usage
 
 ```bash
-mysql2parquet --user=foo --password=1234 --database=shop --query="SELECT * FROM users" --parquet=users
+mysql-parquet --user=foo --password=1234 --database=shop --query="SELECT * FROM users" --parquet=users
 ```
 
-This writes `users.parquet`. See all options with `mysql2parquet --help`.
+This writes `users.parquet`. See all options with `mysql-parquet --help`.

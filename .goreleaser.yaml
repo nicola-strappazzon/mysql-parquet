@@ -10,9 +10,9 @@ release:
   prerelease: false
 
 builds:
-  - id: mysql2parquet
+  - id: mysql-parquet
     main: .
-    binary: mysql2parquet
+    binary: mysql-parquet
     goos:
       - darwin
       - linux
