@@ -166,9 +166,14 @@ func schema(name string, columns []column) (string, error) {
 }
 
 // rowJSON encodes one scanned row as a JSON object keyed by column name.
+// SQL NULL values are encoded as JSON null.
 func rowJSON(names []string, values []sql.RawBytes) ([]byte, error) {
-	data := make(map[string]string, len(names))
+	data := make(map[string]interface{}, len(names))
 	for i, v := range values {
+		if v == nil {
+			data[names[i]] = nil
+			continue
+		}
 		data[names[i]] = string(v)
 	}
 

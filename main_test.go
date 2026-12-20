@@ -184,3 +184,29 @@ func TestExport(t *testing.T) {
 		t.Errorf("export wrote %v, want %v", got, want)
 	}
 }
+
+func TestExportNulls(t *testing.T) {
+	columns := []column{
+		{"id", "INT", false},
+		{"age", "INT", true},
+		{"name", "VARCHAR", true},
+	}
+	rows := [][]driver.Value{
+		{int64(1), nil, nil},
+		{int64(2), int64(30), "bob"},
+	}
+
+	name := filepath.Join(t.TempDir(), "users")
+	if err := export(queryFake(t, columns, rows), name); err != nil {
+		t.Fatal(err)
+	}
+
+	got := readParquet(t, name+".parquet")
+	want := []map[string]interface{}{
+		{"Id": 1.0, "Age": nil, "Name": nil},
+		{"Id": 2.0, "Age": 30.0, "Name": "bob"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("export wrote %v, want %v", got, want)
+	}
+}
