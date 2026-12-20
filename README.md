@@ -1,16 +1,16 @@
 # MySQL to Parquet
 
-`mysql2parquet` is an easy exporter tool from a MySQL query result to a Parquet file.
+`mysql2parquet` runs a query against MySQL and saves the result as a Parquet file.
 
 ## Install
 
-It runs on Linux and macOS, on amd64 and arm64. Paste this at a terminal prompt:
+Linux and macOS, amd64 and arm64:
 
 ```bash
 sudo bash < <(curl -fsSL https://raw.githubusercontent.com/nicola-strappazzon/mysql-parquet/main/install.sh)
 ```
 
-Or download the archive for your platform from the [releases page](https://github.com/nicola-strappazzon/mysql-parquet/releases).
+Or download it from the [releases page](https://github.com/nicola-strappazzon/mysql-parquet/releases/latest).
 
 ## Usage
 
@@ -19,42 +19,42 @@ mysql2parquet --user=foo --password=1234 --database=shop \
   --query="SELECT * FROM users" --parquet=users
 ```
 
-This writes `users.parquet`. See every option with:
+This writes `users.parquet`.
+
+| Option       | Default     | Description                                     |
+| ------------ | ----------- | ----------------------------------------------- |
+| `--host`     | `127.0.0.1` | MySQL host.                                     |
+| `--port`     | `3306`      | MySQL port.                                     |
+| `--user`     | `root`      | MySQL user.                                     |
+| `--password` |             | MySQL password. Required.                       |
+| `--database` |             | Database to use. Required.                      |
+| `--query`    |             | SQL to run. Required.                           |
+| `--parquet`  |             | Output file name, without extension. Required.  |
+
+For large extractions you can set session variables before the query:
 
 ```bash
-mysql2parquet --help
+--query="SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; SELECT * FROM users"
 ```
 
-### Type mapping
+## Types
 
-| MySQL                                                       | Parquet                        |
-| ----------------------------------------------------------- | ------------------------------ |
-| `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, `YEAR` and their unsigned `TINYINT`/`SMALLINT`/`MEDIUMINT` | `INT32` |
-| `BIGINT`, `INT UNSIGNED`                                    | `INT64`                        |
-| `BIGINT UNSIGNED`                                           | `INT64` annotated as `UINT_64` |
-| `FLOAT`                                                     | `FLOAT`                        |
-| `DOUBLE`, `DECIMAL`                                         | `DOUBLE`                       |
-| anything else (dates, strings, JSON, ...)                   | `BYTE_ARRAY` (`UTF8`)          |
+| MySQL                                   | Parquet                 |
+| --------------------------------------- | ----------------------- |
+| `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, `YEAR` | `INT32`       |
+| `BIGINT`, `INT UNSIGNED`                | `INT64`                 |
+| `BIGINT UNSIGNED`                       | `INT64` (`UINT_64`)     |
+| `FLOAT`                                 | `FLOAT`                 |
+| `DOUBLE`, `DECIMAL`                     | `DOUBLE`                |
+| Everything else                         | `BYTE_ARRAY` (`UTF8`)   |
 
-Nullable columns are written as optional fields, and SQL `NULL` values are written as Parquet nulls.
-`DECIMAL` values are converted to `DOUBLE`, so values with more than about 15 significant digits lose precision.
+`NULL` values are kept as nulls. `DECIMAL` becomes `DOUBLE`, so very long decimals lose precision.
 
 ## Development
 
-Tasks use [Task](https://taskfile.dev):
-
 ```bash
-task build   # build ./mysql2parquet
-task tests   # run the tests
+task build
+task tests
 ```
 
-## Release
-
-Every push runs the tests in GitHub Actions. To publish a release, tag a commit on `main` and push the tag:
-
-```bash
-git tag v1.1.0
-git push origin v1.1.0
-```
-
-The `release` workflow runs [GoReleaser](https://goreleaser.com), which builds the binaries and publishes them in a GitHub release.
+To release, push a tag like `v1.1.0`. GoReleaser builds and publishes the binaries.
