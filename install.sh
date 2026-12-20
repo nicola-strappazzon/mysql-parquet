@@ -34,12 +34,18 @@ fi
 
 TAG=$(wget -qO- "https://api.github.com/repos/nicola-strappazzon/mysql-parquet/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
 
-if [ -f /usr/local/bin/mysql2parquet ]; then
-  rm -f /usr/local/bin/mysql2parquet
-fi
-
+# Remove the binary installed by older releases under its previous name.
+rm -f /usr/local/bin/mysql2parquet
 if [ -L /usr/bin/mysql2parquet ]; then
   rm -f /usr/bin/mysql2parquet
+fi
+
+if [ -f /usr/local/bin/mysql-parquet ]; then
+  rm -f /usr/local/bin/mysql-parquet
+fi
+
+if [ -L /usr/bin/mysql-parquet ]; then
+  rm -f /usr/bin/mysql-parquet
 fi
 
 if [ -n "${FILE}" ]; then
@@ -47,7 +53,7 @@ if [ -n "${FILE}" ]; then
 fi
 
 if [[ "${OSTYPE}" == "linux"* ]]; then
-  if [ -f /usr/local/bin/mysql2parquet ]; then
-    ln -s /usr/local/bin/mysql2parquet /usr/bin/mysql2parquet
+  if [ -f /usr/local/bin/mysql-parquet ]; then
+    ln -s /usr/local/bin/mysql-parquet /usr/bin/mysql-parquet
   fi
 fi

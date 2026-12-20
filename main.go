@@ -40,10 +40,10 @@ type Header struct {
 }
 
 // USAGE is a const to have help description for CLI.
-const USAGE = `mysql2parquet %s.
+const USAGE = `mysql-parquet %s.
 Usage:
-	mysql2parquet [--help | --version ]
-	mysql2parquet --user=foo --password=1234 --database=foo --query="SELECT * FROM users" --parquet=users.parquet
+	mysql-parquet [--help | --version ]
+	mysql-parquet --user=foo --password=1234 --database=foo --query="SELECT * FROM users" --parquet=users
 Options:
   --help       Show this help.
   --version    Print version numbers.
@@ -112,7 +112,7 @@ func main() {
 	}
 
 	if err := run(cfg); err != nil {
-		fmt.Fprintf(os.Stderr, "mysql2parquet: %s\n", err)
+		fmt.Fprintf(os.Stderr, "mysql-parquet: %s\n", err)
 		os.Exit(1)
 	}
 }
