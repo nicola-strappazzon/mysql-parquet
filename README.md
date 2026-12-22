@@ -1,5 +1,8 @@
 # MySQL to Parquet
 
+[![Test](https://github.com/nicola-strappazzon/mysql-parquet/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/nicola-strappazzon/mysql-parquet/actions/workflows/test.yaml)
+[![Latest Release](https://img.shields.io/github/release/nicola-strappazzon/mysql-parquet)](https://github.com/nicola-strappazzon/mysql-parquet/releases)
+
 Export the result of a MySQL query to a Parquet file.
 
 ## Installation
@@ -10,8 +13,10 @@ Using [Homebrew](https://brew.sh/):
 
 ```bash
 brew install nicola-strappazzon/tap/mysql-parquet
-xattr -d com.apple.quarantine /opt/homebrew/bin/mysql-parquet
 ```
+
+The Homebrew cask automatically removes the macOS quarantine attribute from the
+installed binary. No manual `xattr` command is needed. This applies only on macOS.
 
 ### Linux
 
