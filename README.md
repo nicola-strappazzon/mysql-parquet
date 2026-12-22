@@ -34,3 +34,11 @@ mysql-parquet --user=foo --password=1234 --database=shop --query="SELECT * FROM 
 ```
 
 This writes `users.parquet`. See all options with `mysql-parquet --help`.
+
+## Release validation
+
+The [Release Check workflow](.github/workflows/release-check.yml) validates the
+GoReleaser configuration, builds a snapshot, and installs its generated cask in a
+temporary Homebrew prefix on macOS. It checks that quarantine is removed and the
+CLI starts successfully, without publishing a release or changing existing
+Homebrew installations.
