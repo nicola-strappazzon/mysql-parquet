@@ -20,6 +20,14 @@ installed binary. No manual `xattr` command is needed. This applies only on macO
 
 ### Linux
 
+Install and activate [mise](https://mise.jdx.dev/getting-started), then run:
+
+```bash
+mise use -g github:nicola-strappazzon/mysql-parquet@latest
+```
+
+#### Manual installation
+
 ```bash
 curl -sL https://github.com/nicola-strappazzon/mysql-parquet/releases/latest/download/mysql-parquet_linux_amd64.tar.gz | tar -xz
 sudo mv mysql-parquet /usr/local/bin/mysql-parquet
